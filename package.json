@@ -1,0 +1,12 @@
+{
+  "name": "cordova-plugin-native-secret-vault",
+  "version": "1.0.0",
+  "description": "Native create-only secure storage for Cordova Android and iOS",
+  "cordova": {
+    "id": "cordova-plugin-native-secret-vault",
+    "platforms": ["android", "ios"]
+  },
+  "keywords": ["cordova", "cordova-android", "cordova-ios", "secure-storage"],
+  "private": true,
+  "scripts": {"test": "node tests/bridge.test.js"}
+}

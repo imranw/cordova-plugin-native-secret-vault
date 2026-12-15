@@ -1,0 +1,15 @@
+Native Secret Vault 1.0.0 — development candidate validation
+
+PASS: Node.js mock Cordova bridge tests.
+PASS: Desktop Java JCA SecretEnvelope tests (220 assertions).
+PASS: Node syntax checks for both integration examples.
+PASS: XML/JSON manifest consistency, platform mappings and referenced files; no Android framework dependencies.
+NOT RUN: Cordova Android native compilation, manifest merge, release build or physical device testing.
+NOT RUN: Cordova iOS native compilation, Xcode archive or physical device testing.
+NOT RUN: Android Keystore provider-specific tests or Apple Keychain runtime tests.
+NOT RUN: Independent security audit, application database migration or recovery tests.
+
+No Android SDK, Cordova CLI or Xcode/iOS SDK was available in the build environment.
+See TEST-PLAN.md for release gates. Do not treat this as production qualified.
+
+Neutral-name repackaging: bridge and desktop Java tests rerun successfully; both example scripts passed syntax checks; manifest and source mappings checked. No native build qualification performed.

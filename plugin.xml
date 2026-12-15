@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-native-secret-vault" version="1.0.0">
+    <name>Native Secret Vault</name>
+    <description>Independent native, create-only secure storage for Cordova.</description>
+    <js-module src="www/secure-storage.js" name="SecureStorage">
+        <clobbers target="cordova.plugins.nativeSecretVault" />
+    </js-module>
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="NativeSecretVault">
+                <param name="android-package" value="nativevault.cordova.securestorage.NativeSecretVault" />
+            </feature>
+        </config-file>
+        <source-file src="src/android/NativeSecretVault.java" target-dir="src/nativevault/cordova/securestorage" />
+        <source-file src="src/android/SecretEnvelope.java" target-dir="src/nativevault/cordova/securestorage" />
+    </platform>
+    <platform name="ios">
+        <config-file target="config.xml" parent="/*">
+            <feature name="NativeSecretVault">
+                <param name="ios-package" value="NativeSecretVault" />
+            </feature>
+        </config-file>
+        <header-file src="src/ios/NativeSecretVault.h" />
+        <source-file src="src/ios/NativeSecretVault.m" compiler-flags="-fobjc-arc" />
+        <framework src="Security.framework" />
+    </platform>
+</plugin>
