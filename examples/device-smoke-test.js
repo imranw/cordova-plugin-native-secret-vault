@@ -35,6 +35,30 @@
               .then(function (value) { assert(value === 'disposable-test-value'); return expectCode(vault().get('../bad'), 'INVALID_ARGUMENT'); })
               .then(function () { return 'PASS: create, read, duplicates and validation'; });
         },
+        // Runs through the actual native Android/Keychain bridge on a test device.
+        // Use a new run ID. Deliberately creates permanent disposable aliases.
+        extendedNativeChecks: function (runId) {
+            var p = prefix(runId), a = p + '.concurrent';
+            var maxAlias = p + '.max';
+            maxAlias += new Array(129 - maxAlias.length).join('a');
+            var maxValue = new Array(4097).join('x');
+            function result(promise) {
+                return promise.then(function (value) { return {ok:true, value:value}; },
+                    function (err) { return {ok:false, code:err.code}; });
+            }
+            return Promise.all([result(vault().generate(a)), result(vault().generate(a))])
+                .then(function (results) {
+                    var wins = results.filter(function (r) { return r.ok; });
+                    var losses = results.filter(function (r) { return !r.ok; });
+                    assert(wins.length === 1 && losses.length === 1 && losses[0].code === 'ALREADY_EXISTS');
+                    return vault().get(a).then(function (value) { assert(value === wins[0].value); });
+                }).then(function () { return vault().set(maxAlias,maxValue); })
+                  .then(function (ok) { assert(ok === true); return vault().get(maxAlias); })
+                  .then(function (value) { assert(value === maxValue); return expectCode(vault().get(maxAlias+'a'),'INVALID_ARGUMENT'); })
+                  .then(function () { return expectCode(vault().set(p+'.invalid','contains space'),'INVALID_ARGUMENT'); })
+                  .then(function () { return expectCode(vault().set(p+'.oversize',maxValue+'x'),'INVALID_ARGUMENT'); })
+                  .then(function () { return 'PASS: native concurrency and boundary checks'; });
+        },
         verifyAfterRestart: function (runId) {
             var p = prefix(runId), a;
             return vault().get(p + '.known').then(function (value) {

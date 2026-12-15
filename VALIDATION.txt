@@ -1,15 +1,17 @@
-Native Secret Vault 1.0.0 — development candidate validation
+Native Secret Vault 1.0.3 — development candidate validation
 
-PASS: Node.js mock Cordova bridge tests.
+Baseline: locally available original neutral-name v1.0.0 ZIP, with public GitHub Android context fix verified against main and applied; MIT licence preserved from public main. Not a git clone; reconcile against any additional local/remote changes before publishing. Previously discussed v1.0.1/v1.0.2 tags were not verified; 1.0.3 is a proposed new version.
+
+PASS: Node.js mock Cordova bridge tests (routing, stable errors, synchronous throws, watchdog, late callbacks).
 PASS: Desktop Java JCA SecretEnvelope tests (220 assertions).
+PASS: Production VaultRecordStore state machine (78 assertions, real files with desktop substitute keys and injected sync failures).
 PASS: Node syntax checks for both integration examples.
-PASS: XML/JSON manifest consistency, platform mappings and referenced files; no Android framework dependencies.
+PASS: XML/JSON manifest consistency, platform mappings and referenced files.
+PASS: Original envelope and iOS native implementation unchanged; public plugin identity and storage identifiers retained.
+PASS: ZIP integrity verification.
 NOT RUN: Cordova Android native compilation, manifest merge, release build or physical device testing.
 NOT RUN: Cordova iOS native compilation, Xcode archive or physical device testing.
-NOT RUN: Android Keystore provider-specific tests or Apple Keychain runtime tests.
+NOT RUN: Android Keystore provider-specific tests, Android filesystem durability under actual power loss, or Apple Keychain runtime tests.
 NOT RUN: Independent security audit, application database migration or recovery tests.
 
-No Android SDK, Cordova CLI or Xcode/iOS SDK was available in the build environment.
-See TEST-PLAN.md for release gates. Do not treat this as production qualified.
-
-Neutral-name repackaging: bridge and desktop Java tests rerun successfully; both example scripts passed syntax checks; manifest and source mappings checked. No native build qualification performed.
+No Android SDK or Xcode/iOS SDK available. A real native build remains required. Desktop tests do not establish Android API linkage, OS Keystore security or durability on a handset. A valid staged record can recover; a wrapping key with no valid record cannot be recovered automatically. See TEST-PLAN.md for release gates. Do not treat this as production qualified.

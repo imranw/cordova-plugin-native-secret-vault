@@ -1,4 +1,4 @@
-# Native Secret Vault 1.0.0
+# Native Secret Vault 1.0.3
 
 Standalone native Cordova secure storage, designed to protect long-lived application secrets at rest. It has no dependency on SQLCipher and does not modify the installed SQLCipher adapter. This is a development candidate, not a certified or production-qualified release.
 
@@ -11,28 +11,6 @@ Standalone native Cordova secure storage, designed to protect long-lived applica
 | Browser | Deliberately unsupported. No insecure fallback. |
 
 Hardware backing depends on the Android device and its Keystore implementation; it is not guaranteed or asserted. Android authentication-bound keys are deliberately not used, to permit unattended access following the first device unlock. iOS items are unavailable until the first unlock after restart. OS/device policy can still prevent access. The plugin does not bypass the lock screen.
-
-## Install
-
-Extract the ZIP into a permanent source-controlled directory outside `platforms/` and `plugins/`. From the root of your Cordova project (Windows CMD):
-
-```cmd
-cordova plugin ls
-cordova plugin add "https://github.com/imranw/cordova-plugin-native-secret-vault"
-cordova plugin ls
-cordova clean android
-cordova build android
-```
-
-Adjust the path to where you extracted it. Do not remove other secure storage plugins from a production installation without analysing existing secrets. If using SQLCipher, retain your existing adapter. Configure Android minSdkVersion to 24 or higher. No Gradle overrides, permissions, Maven dependencies or Pod dependencies are required by this plugin. Build iOS on a Mac with your existing Cordova iOS and Xcode configuration:
-
-```sh
-cordova build ios
-```
-
-The actual minimum iOS version is determined by your Cordova iOS platform and the application's deployment target. The plugin uses long-established Objective-C Keychain APIs. This package has not been built with your Android or iOS SDKs; API compatibility is a design target, not a verified build result. No changes to Cordova platforms or SQLCipher are bundled.
-
-The plugin identity and storage namespace are part of the persistent key format. This neutral-name release is intended for fresh evaluation. Secrets created with an earlier differently named development build are not automatically accessible through this release. Do not replace a build holding database keys without a verified migration or recovery process.
 
 ## JavaScript API
 
@@ -67,7 +45,7 @@ vault.get('app.main.db.key.v1').then(function (key) {
 });
 ```
 
-There is intentionally no overwrite, remove, clear, list, get-or-create, or browser fallback in 1.0.0. These omissions protect long-lived database credentials from accidental destruction. Rotation/recovery should use a new versioned alias and an application-level journal, not destructive updates. Old aliases remain until a separately designed, reviewed retirement procedure is implemented. This is not a general-purpose credential deletion API.
+There is intentionally no overwrite, remove, clear, list, get-or-create, or browser fallback in this release. These omissions protect long-lived database credentials from accidental destruction. Rotation/recovery should use a new versioned alias and an application-level journal, not destructive updates. Old aliases remain until a separately designed, reviewed retirement procedure is implemented. This is not a general-purpose credential deletion API.
 
 ### Error contract
 
@@ -86,8 +64,9 @@ Errors are rejected `Error` objects with stable `error.code` and a message conta
 | `STORAGE_ERROR` | Other native error, including some provider failures or I/O errors. Do not treat as absence. |
 | `UNSUPPORTED_PLATFORM` | Android below API 24. |
 | `BRIDGE_ERROR` | Unexpected Cordova bridge error (including unavailable plugin). |
+| `TIMEOUT` | No bridge response within 60 seconds of active JS timer operation. Native work may still complete. Do not treat as absence or cancel/recreate. |
 
-Some OS/provider failures are intentionally grouped under STORAGE_ERROR; callers must not depend on distinguishing every native failure. A rejected create may have partially or fully persisted its value. Never retry with a different password blindly. Check state with `get` under the correct provisioning/recovery journal. A missing key and missing ciphertext together cannot be distinguished from fresh provisioning by this plugin. iOS also cannot identify all historical deletion/reinstall cases. An existing database must never be silently rekeyed or recreated because a key is missing.
+The watchdog applies to every operation on both platforms. It is a JavaScript timer, not a native deadline; suspension or a blocked WebView can delay it. It cannot cancel native work or recover a dead process. After a timeout, discard the timed-out result, reassess the original alias with `get`, and follow your application provisioning/recovery journal. Never use a different alias or password just because the timer fired. Some OS/provider failures are intentionally grouped under STORAGE_ERROR; callers must not depend on distinguishing every native failure. A rejected create may have partially or fully persisted its value. Never retry with a different password blindly. Check state with `get` under the correct provisioning/recovery journal. A missing key and missing ciphertext together cannot be distinguished from fresh provisioning by this plugin. iOS also cannot identify all historical deletion/reinstall cases. An existing database must never be silently rekeyed or recreated because a key is missing.
 
 ## Application integration and security boundaries
 
@@ -97,7 +76,19 @@ The plugin protects the secrets at rest, not against a compromised running appli
 
 Avoid logging secrets, SQL parameters, `PRAGMA key/rekey` statements, bridge calls, options, raw provider exceptions or database contents. Existing application error logging must be reviewed independently. This plugin does not change those logs or protect against crash dumps, debugging, rooted/jailbroken devices, backups of unrelated files, or malicious scripts.
 
-Android uses `getNoBackupFilesDir()` in credential-protected storage, per-alias Keystore wrapping keys and an atomic record write with read-back verification. No plaintext secret files are created. Android Keystore keys are not exported or backed up. This is not an atomic transaction spanning the OS Keystore and filesystem: a crash between them can leave an unusable alias. The plugin fails closed in that case. In-process serialisation assumes one app process; do not call from multiple Android processes. iOS Keychain records use the bundle identifier as part of their service name, and the application's default access group. Review your signing entitlements and access groups; do not share this default group with untrusted apps. Keychain items can survive uninstall/reinstall on iOS; do not assume they will be erased. Keep package identity, signing and key namespace stable during upgrades.
+Android uses `getNoBackupFilesDir()` in credential-protected storage, per-alias Keystore wrapping keys and an explicitly staged create. The encrypted `.ess.pending` record is written and synced, its directory is synced, its contents are authenticated using the stored key, and it is renamed to the original `.ess` filename in the same directory. The directory is synced again and the final record is authenticated. No plaintext secret files are created. A sole, fully authenticated staged record (including legacy `.new` or `.bak`) can be promoted by `get`, `exists` or a duplicate create check, preserving the original secret. Multiple candidate records, missing keys, and invalid or partial records fail closed without deletion or key replacement. An interrupted create before a complete record exists can still leave an unusable alias: Keystore and filesystem persistence are not a single atomic transaction. Directory fsync failures are surfaced rather than ignored, including during reads; qualify filesystem/provider support on actual handhelds. In-process serialisation assumes one app process; do not call from multiple Android processes. Android Keystore keys are not exported or backed up. iOS Keychain records use the bundle identifier as part of their service name, and the application's default access group. Review your signing entitlements and access groups; do not share this default group with untrusted apps. Keychain items may survive uninstall/reinstall on iOS; do not assume either survival or erasure. If an alias already exists, verify ownership and retrieve its original value instead of blindly generating a new one. Never infer that a database is safe to recreate from the absence of a Keychain item. Keep package identity, signing and key namespace stable during upgrades.
+
+## Backup, release builds and application recovery
+
+The plugin does not change application backup policies. Device-bound secrets cannot be transferred with a database backup. Exclude the database files, journals/WAL/SHM, and migration copies from inappropriate Android cloud backups and device transfers (review legacy fullBackupContent and Android 12+ dataExtractionRules; allowBackup alone may not cover all OEM transfers). Apply the corresponding iOS database file backup exclusions. If recovery is required, establish a separately authorised escrow/recovery process before rekeying. Review backup behaviour on physical devices.
+
+When enabling R8/minification, verify that Cordova's keep rules cover the native plugin entry point; otherwise add this application-level rule and test a minified release:
+
+```proguard
+-keep class nativevault.cordova.securestorage.NativeSecretVault { *; }
+```
+
+No consumer application changes, server recovery, or native SQLCipher migration are included. Non-secret migration completion markers should use a recoverable application journal rather than provisioning additional permanent vault aliases. Actual database readability and integrity checks must remain authoritative. Never treat a missing or damaged marker as authority to overwrite a key or delete a database.
 
 ## Migration and recovery (not implemented in this ZIP)
 
@@ -105,7 +96,7 @@ This is a standalone key store; it does **not** migrate either database, change 
 
 1. Take a consistent encrypted recovery backup of both databases, including committed WAL content where relevant. Freeze foreground writes and background sync.
 2. Establish a persistent migration journal outside the two databases, with per-database states and versioned aliases. Confirm current DB file identity and legacy format. Do not store plaintext keys in the journal.
-3. Generate and persist new independent keys. If escrow is approved, securely confirm escrow before rekeying. If provisioning is interrupted, use the journal to identify keys already created. Never generate over an existing alias.
+3. Generate and persist the new device-specific secret(s) according to the application’s database key policy (one shared key per device or independent per-database keys). If escrow is approved, securely confirm escrow before rekeying. If provisioning is interrupted, use the journal to identify keys already created. Never generate over an existing alias.
 4. Open legacy databases and migrate using a separately qualified SQLCipher rekey or encrypted export workflow. Preserve schema versions, pending sync rows, attachments, location records and local work queues. Verify integrity and data equivalence; close and reopen with the new keys.
 5. Commit the new active database/alias mapping only after both are independently validated. Make interruptions recoverable, including a partially migrated pair. Never fall back to the shared password after migration commits. Remove legacy encrypted backup copies when retention/recovery policy allows; historical copies may remain vulnerable to the old password.
 6. Remove the embedded legacy password in a later release once skipped-version upgrades and recovery have been addressed.
