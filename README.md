@@ -18,7 +18,7 @@ Extract the ZIP into a permanent source-controlled directory outside `platforms/
 
 ```cmd
 cordova plugin ls
-cordova plugin add "C:\CordovaPlugins\cordova-plugin-native-secret-vault"
+cordova plugin add "https://github.com/imranw/cordova-plugin-native-secret-vault"
 cordova plugin ls
 cordova clean android
 cordova build android
