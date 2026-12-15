@@ -64,8 +64,12 @@ public final class NativeSecretVault extends CordovaPlugin {
                     Context context = cordova.getActivity().getApplicationContext();
                     UserManager users = (UserManager) context.getSystemService(Context.USER_SERVICE);
                     if (users == null || !users.isUserUnlocked()) throw new Failure("UNAVAILABLE");
-                    // Do not store records in device-protected storage (before first unlock).
-                    context = context.createCredentialProtectedStorageContext();
+                    
+                    // Require credential-protected application storage.
+                    if (context.isDeviceProtectedStorage()) {
+                        throw new Failure("UNAVAILABLE");
+                    }      
+                    
                     File directory = new File(context.getNoBackupFilesDir(), DIRECTORY);
                     if (!directory.isDirectory() && !directory.mkdir() && !directory.isDirectory()) {
                         throw new Failure("STORAGE_ERROR");
