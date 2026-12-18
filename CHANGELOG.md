@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5 (development candidate)
+
+- Align package and plugin version metadata. Includes the Android directory sync compilation fix from 1.0.4.
+
+## 1.0.4 (development candidate)
+
+- Use the public Android SDK O_RDONLY flag and verify the directory descriptor before syncing.
+
 ## 1.0.3 (development candidate)
 
 - Include Android public SDK credential-protected context fix; reject device-protected contexts, and handle missing activity/context.

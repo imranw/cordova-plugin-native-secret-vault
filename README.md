@@ -1,4 +1,4 @@
-# Native Secret Vault 1.0.4
+# Native Secret Vault 1.0.5
 
 Standalone native Cordova secure storage, designed to protect long-lived application secrets at rest. It has no dependency on SQLCipher and does not modify the installed SQLCipher adapter. This is a development candidate, not a certified or production-qualified release.
 
@@ -32,7 +32,7 @@ cordova build ios
 
 The actual minimum iOS version is determined by your Cordova iOS platform and the application's deployment target. The plugin uses long-established Objective-C Keychain APIs. This package has not been built with your Android or iOS SDKs; API compatibility is a design target, not a verified build result. No changes to Cordova platforms or SQLCipher are bundled.
 
-The plugin identity and storage namespace are part of the persistent key format. Version 1.0.4 retains the neutral-name v1 storage namespace, filenames, ESS1 envelope, iOS service identifier and API. Existing valid neutral-name records are intended to remain readable without rekeying; qualify this with a signed app upgrade. Secrets from a differently named prototype are not automatically accessible. Do not replace a build holding database keys without a verified recovery plan.
+The plugin identity and storage namespace are part of the persistent key format. Version 1.0.5 retains the neutral-name v1 storage namespace, filenames, ESS1 envelope, iOS service identifier and API. Existing valid neutral-name records are intended to remain readable without rekeying; qualify this with a signed app upgrade. Secrets from a differently named prototype are not automatically accessible. Do not replace a build holding database keys without a verified recovery plan.
 
 ## JavaScript API
 

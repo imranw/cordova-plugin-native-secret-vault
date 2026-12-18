@@ -1,3 +1,12 @@
+Native Secret Vault 1.0.5 — development candidate validation
+
+PASS: Node.js mock Cordova bridge tests and integration example syntax checks.
+PASS: XML/JSON version and Cordova Android engine metadata consistency.
+PASS: Desktop Java JCA SecretEnvelope tests (220 assertions).
+PASS: Production VaultRecordStore state machine (78 assertions).
+
+Native build and device qualification remain pending. Previous validation follows.
+
 Native Secret Vault 1.0.4 — development candidate validation
 
 Baseline: locally available Native Secret Vault 1.0.3 ZIP. This patch replaces the unavailable Android SDK O_DIRECTORY flag with O_RDONLY, verifies the directory descriptor using fstat and S_ISDIR, and retains fsync and descriptor cleanup.
