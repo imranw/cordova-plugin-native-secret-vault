@@ -1,17 +1,20 @@
-Native Secret Vault 1.0.3 — development candidate validation
+Native Secret Vault 1.0.4 — development candidate validation
 
-Baseline: locally available original neutral-name v1.0.0 ZIP, with public GitHub Android context fix verified against main and applied; MIT licence preserved from public main. Not a git clone; reconcile against any additional local/remote changes before publishing. Previously discussed v1.0.1/v1.0.2 tags were not verified; 1.0.3 is a proposed new version.
+Baseline: locally available Native Secret Vault 1.0.3 ZIP. This patch replaces the unavailable Android SDK O_DIRECTORY flag with O_RDONLY, verifies the directory descriptor using fstat and S_ISDIR, and retains fsync and descriptor cleanup.
 
 PASS: Node.js mock Cordova bridge tests (routing, stable errors, synchronous throws, watchdog, late callbacks).
-PASS: Desktop Java JCA SecretEnvelope tests (220 assertions).
-PASS: Production VaultRecordStore state machine (78 assertions, real files with desktop substitute keys and injected sync failures).
 PASS: Node syntax checks for both integration examples.
 PASS: XML/JSON manifest consistency, platform mappings and referenced files.
-PASS: Original envelope and iOS native implementation unchanged; public plugin identity and storage identifiers retained.
-PASS: ZIP integrity verification.
+PASS: Android public API reference check for O_RDONLY, fstat, S_ISDIR, fsync and close (API 21+).
+PASS: Source check confirms the unavailable O_DIRECTORY reference has been removed.
+
+Inherited 1.0.3 results (Java sources under test are unchanged; tests were not rerun for 1.0.4 because a JDK was unavailable):
+PASS: Desktop Java JCA SecretEnvelope tests (220 assertions).
+PASS: Production VaultRecordStore state machine (78 assertions, real files with desktop substitute keys and injected sync failures).
+
 NOT RUN: Cordova Android native compilation, manifest merge, release build or physical device testing.
 NOT RUN: Cordova iOS native compilation, Xcode archive or physical device testing.
 NOT RUN: Android Keystore provider-specific tests, Android filesystem durability under actual power loss, or Apple Keychain runtime tests.
 NOT RUN: Independent security audit, application database migration or recovery tests.
 
-No Android SDK or Xcode/iOS SDK available. A real native build remains required. Desktop tests do not establish Android API linkage, OS Keystore security or durability on a handset. A valid staged record can recover; a wrapping key with no valid record cannot be recovered automatically. See TEST-PLAN.md for release gates. Do not treat this as production qualified.
+No Android SDK or Xcode/iOS SDK available. See TEST-PLAN.md for release gates.

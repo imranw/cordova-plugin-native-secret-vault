@@ -1,4 +1,4 @@
-# Native Secret Vault 1.0.3
+# Native Secret Vault 1.0.4
 
 Standalone native Cordova secure storage, designed to protect long-lived application secrets at rest. It has no dependency on SQLCipher and does not modify the installed SQLCipher adapter. This is a development candidate, not a certified or production-qualified release.
 
@@ -11,6 +11,28 @@ Standalone native Cordova secure storage, designed to protect long-lived applica
 | Browser | Deliberately unsupported. No insecure fallback. |
 
 Hardware backing depends on the Android device and its Keystore implementation; it is not guaranteed or asserted. Android authentication-bound keys are deliberately not used, to permit unattended access following the first device unlock. iOS items are unavailable until the first unlock after restart. OS/device policy can still prevent access. The plugin does not bypass the lock screen.
+
+## Install
+
+Extract the ZIP into a permanent source-controlled directory outside `platforms/` and `plugins/`. From the root of your Cordova project (Windows CMD):
+
+```cmd
+cordova plugin ls
+cordova plugin add "C:\CordovaPlugins\cordova-plugin-native-secret-vault"
+cordova plugin ls
+cordova clean android
+cordova build android
+```
+
+Adjust the path to where you extracted it. Do not remove other secure storage plugins from a production installation without analysing existing secrets. If using SQLCipher, retain your existing adapter. Use cordova-android 12.0.0 or later and configure Android minSdkVersion to 24 or higher. The engine requirement is a declared support floor, not proof of testing every platform release. The engine metadata does not override an application minimum SDK. The Android code uses only public SDK APIs (the hidden createCredentialProtectedStorageContext method is not used). No Gradle overrides, permissions, Maven dependencies or Pod dependencies are required by this plugin. Build iOS on a Mac with your existing Cordova iOS and Xcode configuration:
+
+```sh
+cordova build ios
+```
+
+The actual minimum iOS version is determined by your Cordova iOS platform and the application's deployment target. The plugin uses long-established Objective-C Keychain APIs. This package has not been built with your Android or iOS SDKs; API compatibility is a design target, not a verified build result. No changes to Cordova platforms or SQLCipher are bundled.
+
+The plugin identity and storage namespace are part of the persistent key format. Version 1.0.4 retains the neutral-name v1 storage namespace, filenames, ESS1 envelope, iOS service identifier and API. Existing valid neutral-name records are intended to remain readable without rekeying; qualify this with a signed app upgrade. Secrets from a differently named prototype are not automatically accessible. Do not replace a build holding database keys without a verified recovery plan.
 
 ## JavaScript API
 
