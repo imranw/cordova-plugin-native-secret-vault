@@ -11,6 +11,7 @@ import android.security.keystore.UserNotAuthenticatedException;
 import android.system.Os;
 import android.system.OsConstants;
 import java.io.FileDescriptor;
+import java.io.IOException;
 import java.util.concurrent.RejectedExecutionException;
 import nativevault.cordova.securestorage.VaultRecordStore.Failure;
 import org.apache.cordova.CallbackContext;
@@ -147,10 +148,13 @@ public final class NativeSecretVault extends CordovaPlugin {
     // Public Android API 21. Failure is not silently ignored: no successful create is
     // acknowledged until the record and directory entry have been synchronised.
     private static void syncDirectory(File directory) throws Exception {
-        FileDescriptor fd = Os.open(directory.getAbsolutePath(),
-                OsConstants.O_RDONLY | OsConstants.O_DIRECTORY, 0);
-        try { Os.fsync(fd); }
-        finally { Os.close(fd); }
+        FileDescriptor fd = Os.open(directory.getAbsolutePath(), OsConstants.O_RDONLY, 0);
+        try {
+            if (!OsConstants.S_ISDIR(Os.fstat(fd).st_mode)) {
+                throw new IOException("Expected a directory");
+            }
+            Os.fsync(fd);
+        } finally { Os.close(fd); }
     }
 
     private static final class AndroidKeys implements VaultRecordStore.Keys {
